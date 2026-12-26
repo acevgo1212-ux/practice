@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>하늘 오락실</title>
+<meta name="claude:search" content="비행기 게임 다섯 개를 모은 아케이드. 세로 슈팅 요격 작전, 동굴을 빠져나가는 협곡 비행, 360도 공중전, 지상 목표를 맞히는 폭격 임무, 흔들리는 항공모함에 내려앉는 항모 착륙을 탭으로 골라 즐긴다. 게임마다 최고 점수가 남는다. 슈팅 게임, 비행 시뮬레이션, 미니게임 모음.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#8fd3f4,#0d3b52);--ink:light-dark(#0a2540,#eaf6ff);--card:light-dark(#ffffffcc,#0a2d40);--red:#ff4d3d;--yel:#ffd23f;--line:light-dark(#0a254022,#ffffff22)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+header{max-width:1240px;margin:0 auto;padding:14px 16px 4px;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+h1{font:400 clamp(32px,6vw,48px)/1.05 "Black Han Sans",sans-serif;margin:0}
+header p{margin:0;opacity:.8}
+nav{max-width:1240px;margin:0 auto;padding:8px 16px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+nav button{display:grid;gap:0;text-align:start;padding:8px 12px;min-height:56px;background:var(--card);color:var(--ink);box-shadow:0 4px 0 var(--line);font-size:17px;line-height:1.2}
+nav button small{font-weight:400;font-size:13px;opacity:.75}
+nav button[aria-pressed=true]{background:var(--red);color:#fff;box-shadow:0 4px 0 #a82418}
+main{max-width:1240px;margin:0 auto;padding:8px 16px 32px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,320px);gap:24px;align-items:start}
+.stage{position:relative;width:min(100%,calc((100dvh - 250px)*var(--ar,.667)),var(--mw,560px));aspect-ratio:var(--ar,.667);margin:0 auto;border-radius:18px;overflow:hidden;box-shadow:0 0 0 6px var(--ink),0 18px 40px #0005;background:#0b3d66}
+canvas{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}
+#ov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:24px;background:#06203acc;color:#fff}
+#ov[hidden]{display:none}
+#ov h2{font:400 clamp(34px,8vw,56px)/1.05 "Black Han Sans",sans-serif;margin:0;color:var(--yel);text-shadow:0 4px 0 var(--red)}
+#ov p{margin:0;max-width:34ch}
+button{font:700 16px "Noto Sans KR",sans-serif;min-height:44px;padding:0 20px;border-radius:12px;border:0;cursor:pointer;background:var(--red);color:#fff;box-shadow:0 4px 0 #a82418}
+button:active{transform:translateY(2px)}
+button:focus-visible{outline:3px solid var(--yel);outline-offset:3px}
+button.alt{background:var(--card);color:var(--ink);box-shadow:0 4px 0 var(--line)}
+button[hidden]{display:none}
+#go{font-size:20px;min-height:54px;padding:0 34px}
+.bar{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+aside{display:grid;gap:14px}
+aside section{background:var(--card);border-radius:16px;padding:16px 18px}
+h3{font:400 22px/1.1 "Black Han Sans",sans-serif;margin:0 0 8px}
+aside p{margin:0 0 10px}
+dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px}
+dt{font-weight:700}dd{margin:0}
+ol{margin:0;padding:0;list-style:none;display:grid;gap:6px}
+ol li{display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-bottom:1px solid var(--line)}
+ol li b{font:400 20px "Black Han Sans",sans-serif}
+ol li.on b{color:var(--red)}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}.stage{width:min(100%,calc((100dvh - 300px)*var(--ar,.667)),var(--mw,560px))}}
+@media(max-width:640px){nav{grid-template-columns:repeat(5,minmax(120px,1fr));overflow-x:auto;scroll-snap-type:x mandatory}nav button{scroll-snap-align:start}}
+</style>
+</head>
+<body>
+<header><h1>하늘 오락실</h1><p>비행기 게임 다섯 개 — 위에서 골라 바로 출격하세요.</p></header>
+<nav id="tabs" aria-label="게임 선택"></nav>
+<main>
+<div>
+  <div class="stage" id="stage">
+    <canvas id="game" width="480" height="720" aria-label="게임 화면"></canvas>
+    <div id="ov">
+      <h2 id="ovt">하늘 오락실</h2>
+      <p id="ovm"></p>
+      <button id="go">출격하기</button>
+    </div>
+  </div>
+  <div class="bar">
+    <button id="act">폭탄</button>
+    <button id="pause" class="alt">일시정지 (P)</button>
+    <button id="snd" class="alt">소리 켜짐</button>
+  </div>
+</div>
+<aside>
+  <section><h3 id="iname">게임</h3><p id="idesc"></p><dl id="ictl"></dl></section>
+  <section><h3>최고 점수</h3><ol id="bests"></ol></section>
+</aside>
+</main>
+<script src="js/core.js"></script>
+<script src="js/shooter.js"></script>
+<script src="js/cave.js"></script>
+<script src="js/dogfight.js"></script>
+<script src="js/bomber.js"></script>
+<script src="js/landing.js"></script>
+<script>Sky.boot()</script>
+</body>
+</html>
